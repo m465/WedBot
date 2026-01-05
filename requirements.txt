@@ -1,0 +1,8 @@
+fastapi
+pydantic
+streamlit
+python-dotenv
+supabase
+openai
+uvicorn
+pydantic-settings

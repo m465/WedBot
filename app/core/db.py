@@ -1,0 +1,42 @@
+import os
+from supabase import create_client, Client
+from dotenv import load_dotenv
+
+load_dotenv()
+
+url: str = os.getenv("SUPABASE_URL")
+key: str = os.getenv("SUPABASE_KEY")
+
+supabase: Client = create_client(url, key)
+
+def ensure_user_exists(user_id: str):
+    """
+    Check if user exists. If not, create them.
+    This prevents Foreign Key errors in the conversation_buffer.
+    """
+    # Try to find the user
+    response = supabase.table("users").select("user_id").eq("user_id", user_id).execute()
+    
+    # If user doesn't exist, create them
+    if not response.data:
+        supabase.table("users").insert({"user_id": user_id}).execute()
+
+def get_conversation_history(user_id: str, limit: int = 10):
+    response = supabase.table("conversation_buffer")\
+        .select("role, content")\
+        .eq("user_id", user_id)\
+        .order("created_at", desc=True)\
+        .limit(limit)\
+        .execute()
+    return response.data[::-1] if response.data else []
+
+def save_message(user_id: str, role: str, content: str):
+    # 1. First, ensure the parent User exists
+    ensure_user_exists(user_id)
+    
+    # 2. Then save the message
+    supabase.table("conversation_buffer").insert({
+        "user_id": user_id,
+        "role": role,
+        "content": content
+    }).execute()

@@ -1,0 +1,7 @@
+wedbot_venv/
+.env
+app/core/config.py
+app/__pycache__
+app/core/__pycache__
+app/models/__pycache__
+    
