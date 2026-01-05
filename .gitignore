@@ -4,4 +4,4 @@ app/core/config.py
 app/__pycache__
 app/core/__pycache__
 app/models/__pycache__
-    
+test.json
