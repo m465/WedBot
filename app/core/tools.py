@@ -1,0 +1,111 @@
+wedding_tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "update_wedding_details",
+            "description": "Extracts and saves wedding details to the user's profile. Use this whenever the user mentions their budget, date, venue, guest count, or style.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "budget": {
+                        "type": "number",
+                        "description": "The total budget for the wedding in USD (e.g. 5000)"
+                    },
+                    "wedding_date": {
+                        "type": "string",
+                        "description": "The date of the wedding in YYYY-MM-DD format"
+                    },
+                    "guest_count": {
+                        "type": "integer",
+                        "description": "Number of guests invited"
+                    },
+                    "venue": {
+                        "type": "string",
+                        "description": "The name or type of venue (e.g. 'Beach', 'Grand Hotel')"
+                    },
+                    "style": {
+                        "type": "string",
+                        "description": "The theme or style (e.g. 'Rustic', 'Modern', 'Boho')"
+                    }
+                },
+                "required": [] # No field is strictly required, update what you find
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "edit_timeline",
+            "description": "Updates a specific event in the wedding timeline. Use this when the user says 'Change ceremony to 4pm', 'switch cake cutting with dance(it will switch the event's time, if there's one event out of them in the DATABASE, then it will replace it with the new event)', or 'Move cake cutting to 8:30'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "time": {
+                        "type": "string",
+                        "description": "The time of the event (e.g. '16:00' or '4:00 PM')"
+                    },
+                    "new_event_name": {
+                        "type": "string",
+                        "description": "The new name or description of the event"
+                    }
+                },
+                "required": ["time", "new_event_name"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "update_budget_category",
+            "description": "Updates the estimated cost for a specific wedding budget category. Use when user says 'Change flowers to $500' or 'Set venue budget to 5000'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "description": "The category name (e.g. 'Flowers', 'Venue', 'Catering')"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "description": "The new dollar amount (e.g. 500)"
+                    }
+                },
+                "required": ["category", "amount"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_todo_task",
+            "description": "Adds a new item to the user's wedding to-do list. Use when user says 'Remind me to call mom' or 'Add buy shoes to list'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string", 
+                        "description": "The task description (e.g. 'Call Florist')"
+                    }
+                },
+                "required": ["title"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "mark_task_complete",
+            "description": "Marks a task as done. Use when user says 'I booked the venue' or 'Mark flowers as done'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "task_name": {
+                        "type": "string", 
+                        "description": "A keyword or name of the task to complete (e.g. 'Venue')"
+                    }
+                },
+                "required": ["task_name"]
+            }
+        }
+    }
+]

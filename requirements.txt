@@ -5,4 +5,5 @@ python-dotenv
 supabase
 openai
 uvicorn
-pydantic-settings
+reportlab
+pandas

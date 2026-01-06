@@ -8,3 +8,6 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     
+# Used for /generate-timeline and /generate-checklist
+class UserOnlyRequest(BaseModel):
+    user_id: str

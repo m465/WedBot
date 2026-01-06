@@ -40,3 +40,40 @@ def save_message(user_id: str, role: str, content: str):
         "role": role,
         "content": content
     }).execute()
+
+def update_user_profile(user_id: str, updates: dict):
+    """
+    Updates the specific columns in the users table.
+    """
+    try:
+        # Only update if there is data to update
+        if updates:
+            data = supabase.table("users").update(updates).eq("user_id", user_id).execute()
+            return f"Successfully updated: {', '.join(updates.keys())}"
+        return "No changes made."
+    except Exception as e:
+        print(f"DB Update Error: {e}")
+        return "Failed to update profile."
+
+def get_user_profile(user_id: str):
+    """
+    Fetches the user's structured data (budget, venue, etc.)
+    """
+    response = supabase.table("users").select("*").eq("user_id", user_id).execute()
+    return response.data[0] if response.data else {}
+
+def get_user_timeline(user_id: str):
+    """
+    Fetches the sorted timeline for the user.
+    """
+    response = supabase.table("timelines")\
+        .select("*")\
+        .eq("user_id", user_id)\
+        .order("time_slot")\
+        .execute()
+    
+    # Return as a simple string list for the AI to read
+    if not response.data:
+        return "No timeline generated yet."
+    
+    return "\n".join([f"- {row['time_slot']}: {row['event_name']}" for row in response.data])
