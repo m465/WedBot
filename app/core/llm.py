@@ -7,7 +7,8 @@ from .tools import wedding_tools
 from .deps import get_openai_client
 from .timeline import update_timeline_event
 from .tasks import add_task, complete_task, get_pending_tasks_summary
-
+from .recommendation import find_vendors
+from .shortlist import add_to_shortlist, remove_from_shortlist, get_shortlist_comparison_data
 load_dotenv()
 
 client = get_openai_client()
@@ -26,6 +27,9 @@ CRITICAL INSTRUCTIONS:
    - If the user asks "Who is my photographer?" and it is NOT in the context, do NOT guess. Say: "I don't have a photographer listed for you yet. Who did you book?"
    - Do not invent prices, vendors, or dates.
 3. **Action:** If the user asks you to do something (like "Email the vendor"), check if you have a tool for it. If not, say: "I can't do that directly yet, but I can add it to your checklist."
+
+VENDOR COMPARISON INSTRUCTIONS: 
+If providing a vendor comparison, structure it with: 'Price Comparison', 'Style Match', and 'Pros/Cons' for each.
 """
 
 async def generate_response(user_input: str, user_id: str) -> str:
@@ -169,6 +173,58 @@ async def generate_response(user_input: str, user_id: str) -> str:
                         "name": "mark_task_complete",
                         "content": result
                     })
+                
+                # --- TOOL 6: Recommend Vendors ---
+                elif tool_call.function.name == "recommend_vendors":
+                    arguments = json.loads(tool_call.function.arguments)
+                    category = arguments.get("category")
+                    
+                    # Execute (using await)
+                    result = await find_vendors(user_id, category)
+                    
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": "recommend_vendors",
+                        "content": result
+                    })  
+
+                elif tool_call.function.name == "add_to_shortlist":
+                    arguments = json.loads(tool_call.function.arguments)
+                    result = await add_to_shortlist(user_id, arguments.get("vendor_name"))
+                    
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": "add_to_shortlist",
+                        "content": result
+                    })
+
+                # --- TOOL 9: Compare Shortlist (The feature you asked for) ---
+                elif tool_call.function.name == "compare_shortlist":
+                    arguments = json.loads(tool_call.function.arguments)
+                    category = arguments.get("category")
+                    
+                    # Fetch ONLY shortlisted items
+                    result = await get_shortlist_comparison_data(user_id, category)
+                    
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": "compare_shortlist",
+                        "content": result
+                    })  
+                    
+                elif tool_call.function.name == "remove_from_shortlist":
+                    arguments = json.loads(tool_call.function.arguments)
+                    result = await remove_from_shortlist(user_id, arguments.get("vendor_name"))
+                    
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": "remove_from_shortlist",
+                        "content": result
+                    })           
 
 
             # 5. Second Call to OpenAI (Get final confirmation text)

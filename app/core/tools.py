@@ -107,5 +107,70 @@ wedding_tools = [
                 "required": ["task_name"]
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "recommend_vendors",
+            "description": "Searches for vendors based on category and user preferences. Use when user says 'Find me a photographer' or 'I need a venue'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string",
+                        "description": "The type of vendor (e.g. 'Photographer', 'Venue', 'Florist', 'DJ')"
+                    }
+                },
+                "required": ["category"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "add_to_shortlist",
+            "description": "Saves a vendor to the user's shortlist. Use when user says 'Save this vendor' or 'Add Sunset Barns to my list'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "vendor_name": { "type": "string" }
+                },
+                "required": ["vendor_name"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "compare_shortlist",
+            "description": "Compares vendors specifically from the user's saved shortlist. Use when user says 'Compare my vendors', 'Which of my saved venues is better?', or 'Show my shortlist'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "category": {
+                        "type": "string", 
+                        "description": "Optional category to filter by (e.g. 'Venue', 'Photographer'). If omitted, compares everything."
+                    }
+                },
+                "required": []
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "remove_from_shortlist",
+            "description": "Removes a vendor from the user's saved shortlist. Use when user says 'Remove Sunset Barns' or 'I don't like that vendor anymore'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "vendor_name": {
+                        "type": "string",
+                        "description": "The name of the vendor to remove"
+                    }
+                },
+                "required": ["vendor_name"]
+            }
+        }
     }
 ]
