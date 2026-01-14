@@ -172,5 +172,51 @@ wedding_tools = [
                 "required": ["vendor_name"]
             }
         }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "generate_wedding_content",
+            "description": "Generates creative text content like vows, speeches, thank-you notes, or programs. Use when user says 'Write my vows' or 'Draft a speech'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "content_type": {
+                        "type": "string",
+                        "description": "The specific thing to write (e.g. 'Wedding Vows', 'Best Man Speech', 'Thank you note to guests', 'Ceremony Program')"
+                    },
+                    "tone": {
+                        "type": "string",
+                        "description": "The desired mood (e.g. 'Funny', 'Romantic', 'Formal', 'Short'). Defaults to 'Heartfelt' if not specified."
+                    },
+                    "details": {
+                        "type": "string",
+                        "description": "Any specific stories, names, or details the user mentioned (e.g. 'Mention we met at a coffee shop')."
+                    }
+                },
+                "required": ["content_type"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "draft_vendor_email",
+            "description": "Drafts a professional email inquiry to a specific vendor. Use when user says 'Email Sunset Barns for a quote' or 'Ask the photographer about packages'.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "vendor_name": {
+                        "type": "string",
+                        "description": "The name of the vendor (e.g. 'Sunset Barns')"
+                    },
+                    "inquiry_type": {
+                        "type": "string",
+                        "description": "What to ask about (e.g. 'Pricing', 'Availability', 'Full Package Details')"
+                    }
+                },
+                "required": ["vendor_name", "inquiry_type"]
+            }
+        }
     }
 ]

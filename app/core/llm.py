@@ -9,6 +9,8 @@ from .timeline import update_timeline_event
 from .tasks import add_task, complete_task, get_pending_tasks_summary
 from .recommendation import find_vendors
 from .shortlist import add_to_shortlist, remove_from_shortlist, get_shortlist_comparison_data
+from .content import generate_creative_content, draft_vendor_email
+
 load_dotenv()
 
 client = get_openai_client()
@@ -224,8 +226,41 @@ async def generate_response(user_input: str, user_id: str) -> str:
                         "role": "tool",
                         "name": "remove_from_shortlist",
                         "content": result
-                    })           
+                    })
 
+                elif tool_call.function.name == "generate_wedding_content":
+                    arguments = json.loads(tool_call.function.arguments)
+                    
+                    c_type = arguments.get("content_type")
+                    tone = arguments.get("tone", "Heartfelt")
+                    details = arguments.get("details", "")
+                    
+                    # Execute (Pass the client object so we can call OpenAI inside the function)
+                    result = await generate_creative_content(user_id, client, c_type, tone, details)
+                    
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": "generate_wedding_content",
+                        "content": result
+                    })               
+
+                # --- TOOL 12: Draft Vendor Email ---
+                elif tool_call.function.name == "draft_vendor_email":
+                    arguments = json.loads(tool_call.function.arguments)
+                    
+                    v_name = arguments.get("vendor_name")
+                    i_type = arguments.get("inquiry_type")
+                    
+                    # Execute
+                    result = await draft_vendor_email(user_id, client, v_name, i_type)
+                    
+                    messages.append({
+                        "tool_call_id": tool_call.id,
+                        "role": "tool",
+                        "name": "draft_vendor_email",
+                        "content": result
+                    })
 
             # 5. Second Call to OpenAI (Get final confirmation text)
             second_response = await client.chat.completions.create(
