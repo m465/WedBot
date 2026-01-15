@@ -1,6 +1,7 @@
 import os
 from supabase import create_client, Client
 from dotenv import load_dotenv
+import hashlib
 
 load_dotenv()
 
@@ -77,3 +78,47 @@ def get_user_timeline(user_id: str):
         return "No timeline generated yet."
     
     return "\n".join([f"- {row['time_slot']}: {row['event_name']}" for row in response.data])
+
+
+def hash_password(password: str) -> str:
+    """Hashes a password using SHA-256 (Basic Security)."""
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def create_user_account(username: str, password: str):
+    """
+    Signup Logic: Creates a new user with a hashed password.
+    Returns the new user_id.
+    """
+    # 1. Check if username exists
+    existing = supabase.table("users").select("user_id").eq("username", username).execute()
+    if existing.data:
+        return {"error": "Username already taken."}
+
+    # 2. Insert new user
+    hashed_pw = hash_password(password)
+    response = supabase.table("users").insert({
+        "username": username,
+        "password": hashed_pw
+    }).execute()
+    
+    if response.data:
+        return {"user_id": response.data[0]['user_id']}
+    return {"error": "Failed to create user."}
+
+def verify_user_login(username: str, password: str):
+    """
+    Login Logic: Checks credentials.
+    Returns user_id if successful, None if failed.
+    """
+    hashed_pw = hash_password(password)
+    
+    response = supabase.table("users")\
+        .select("user_id")\
+        .eq("username", username)\
+        .eq("password", hashed_pw)\
+        .execute()
+    
+    if response.data:
+        return {"user_id": response.data[0]['user_id']}
+    else:
+        return {"error": "Invalid username or password."}    

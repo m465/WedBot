@@ -5,3 +5,6 @@ app/__pycache__
 app/core/__pycache__
 app/models/__pycache__
 test.json
+.frontend\__pycache__
+.verify_auth.py
+.verify_export_security.py

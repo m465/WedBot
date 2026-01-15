@@ -7,3 +7,8 @@ openai
 uvicorn
 reportlab
 pandas
+streamlit
+requests
+plotly
+python-jose
+python-multipart
